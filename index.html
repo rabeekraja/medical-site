@@ -18,7 +18,7 @@
         <nav class="main-nav" aria-label="Main navigation">
           <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Overview</button>
           <button class="nav-item" data-view="practice"><span class="nav-icon">◎</span> MCQ practice</button>
-          <button class="nav-item" data-view="written"><span class="nav-icon">▤</span> Written practice</button>
+          <button class="nav-item hidden" data-view="written"><span class="nav-icon">▤</span> Written practice</button>
           <button class="nav-item" data-view="resources"><span class="nav-icon">⇩</span> Resources</button>
         </nav>
         <div class="sidebar-note">
@@ -76,7 +76,7 @@
               <h3>Take a mock test</h3><p>Try fresh, case-based MCQs across metabolism, clinical biochemistry and molecular biology.</p>
               <button class="text-button" data-go="practice">Set up a test <span>→</span></button>
             </article>
-            <article class="action-card notes-action">
+            <article class="action-card notes-action hidden">
               <div class="action-top"><span class="action-icon">✎</span><span class="pill pill-lilac">ACTIVE RECALL</span></div>
               <h3>Write it in your words</h3><p>Practise short notes and reasoning answers. Get a quick check against key concepts.</p>
               <button class="text-button" data-go="written">Open written practice <span>→</span></button>
@@ -90,10 +90,16 @@
         <section id="practice-view" class="view hidden">
           <div class="page-heading">
             <p class="eyebrow">MCQ PRACTICE</p><h1>Make every question count.</h1>
-            <p>Original clinical-vignette questions in the spirit of the August 2026 Biochemistry papers (5505 &amp; 5506).</p>
+            <p>Choose original clinical vignettes, real university previous year questions (2021–2026), or MCQs from the textbook.</p>
           </div>
           <div id="setup-panel" class="setup-card">
-            <div class="setup-intro"><div class="setup-icon">◎</div><div><h2>Build your mock test</h2><p>Choose a paper or focus area. Questions are shuffled each time.</p></div></div>
+            <div class="setup-intro"><div class="setup-icon">◎</div><div><h2>Build your mock test</h2><p>Choose a question set, then a paper or focus area. Questions are shuffled each time.</p></div></div>
+            <div class="tab-row source-tabs" role="tablist" aria-label="Question set">
+              <button class="written-tab active" data-source="practice">Original practice</button>
+              <button class="written-tab" data-source="pyq">Real PYQ</button>
+              <button class="written-tab hidden" data-source="book">Book MCQ</button>
+            </div>
+            <p class="source-note" id="source-note"></p>
             <div class="form-grid">
               <label class="field"><span>Paper</span><select id="paper-select"><option value="all">Both papers · mixed practice</option><option value="5505">Paper I · 5505</option><option value="5506">Paper II · 5506</option></select></label>
               <label class="field"><span>Topic</span><select id="topic-select"><option value="all">All topics</option></select></label>
@@ -146,6 +152,8 @@
         <footer class="app-footer">Made for focused study <span>·</span> Not a substitute for your prescribed curriculum or clinical guidance</footer>
       </main>
     </div>
+    <script src="./pyq-data.js"></script>
+    <script src="./book-data.js" onerror="void 0"></script>
     <script src="./app.js"></script>
     <script src="./resources.js"></script>
   </body>

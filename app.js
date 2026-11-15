@@ -113,15 +113,37 @@ document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("
 document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.go)));
 $("today-label").textContent=new Intl.DateTimeFormat("en",{weekday:"short",month:"short",day:"numeric"}).format(new Date());
 
-const topics=[...new Set(QUESTIONS.map(question=>question.topic))].sort();
-topics.forEach(topic=>{const option=document.createElement("option");option.value=topic;option.textContent=topic;$("topic-select").append(option)});
+const BANKS={practice:QUESTIONS.map(question=>({source:"practice",...question})),pyq:window.PYQ_QUESTIONS||[],book:window.BOOK_QUESTIONS||[]};
+const SOURCES={
+  practice:{label:"Original practice",tag:"CLINICAL VIGNETTE",topicLabel:"Topic",allTopics:"All topics",note:"Original case-based questions written for this app, modelled on the August 2026 papers (5505 & 5506)."},
+  pyq:{label:"Real PYQ",tag:"PREVIOUS YEAR QUESTION",topicLabel:"Exam paper",allTopics:"All exam papers (2021–2026)",note:"Real MCQs from RGUHS MBBS Phase I Biochemistry papers, June 2021 to August 2026. Answers follow standard textbooks; papers did not publish an official key."},
+  book:{label:"Book MCQ",tag:"BOOK MCQ",topicLabel:"Chapter",allTopics:"All chapters",note:"Chapter-wise MCQs for practice and revision."}
+};
+let source="practice";
+if(BANKS.book.length)document.querySelector('[data-source="book"]').classList.remove("hidden");
+const matches=(question,paper,topic)=>(paper==="all"||source==="book"||question.paper===paper)&&(topic==="all"||question.topic===topic);
+function setSource(name){
+  source=name;
+  document.querySelectorAll("[data-source]").forEach(tab=>tab.classList.toggle("active",tab.dataset.source===name));
+  const info=SOURCES[name],select=$("topic-select");
+  $("source-note").textContent=`${BANKS[name].length} questions · ${info.note}`;
+  select.closest(".field").querySelector("span").textContent=info.topicLabel;
+  select.innerHTML="";
+  const all=document.createElement("option");all.value="all";all.textContent=info.allTopics;select.append(all);
+  const topics=[...new Set(BANKS[name].map(question=>question.topic))];
+  (name==="practice"?topics.sort():topics).forEach(topic=>{const option=document.createElement("option");option.value=topic;option.textContent=topic;select.append(option)});
+  $("paper-select").disabled=name==="book";
+  if(name==="book")$("paper-select").value="all";
+  updateAvailability();
+}
+document.querySelectorAll("[data-source]").forEach(tab=>tab.addEventListener("click",()=>setSource(tab.dataset.source)));
 function updateAvailability(){
   const paper=$("paper-select").value,topic=$("topic-select").value;
-  const count=QUESTIONS.filter(question=>(paper==="all"||question.paper===paper)&&(topic==="all"||question.topic===topic)).length;
+  const count=BANKS[source].filter(question=>matches(question,paper,topic)).length;
   $("availability-label").textContent=`${count} question${count===1?"":"s"} available · Instant feedback after submission`;
 }
 ["paper-select","topic-select"].forEach(id=>$(id).addEventListener("change",updateAvailability));
-updateAvailability();
+setSource("practice");
 function renderHome(){
   const attempts=progress.attempts;
   $("stat-answered").textContent=attempts.reduce((total,attempt)=>total+attempt.total,0);
@@ -137,20 +159,20 @@ function renderHome(){
 $("start-test").addEventListener("click",()=>{
   const paper=$("paper-select").value,topic=$("topic-select").value,countChoice=$("count-select").value;
   $("setup-panel").querySelector(".error-message")?.remove();
-  let pool=QUESTIONS.filter(question=>(paper==="all"||question.paper===paper)&&(topic==="all"||question.topic===topic));
+  let pool=BANKS[source].filter(question=>matches(question,paper,topic));
   if(!pool.length){$("setup-panel").insertAdjacentHTML("beforeend",'<p class="error-message">No questions match those filters. Choose a different topic or paper.</p>');return}
   pool=shuffle(pool);const selected=countChoice==="all"?pool:pool.slice(0,Math.min(Number(countChoice),pool.length));
-  quiz={questions:selected,answers:Array(selected.length).fill(null),index:0,paper,topic};
+  quiz={questions:selected,answers:Array(selected.length).fill(null),index:0,paper:source==="book"?"all":paper,topic,source};
   $("setup-panel").classList.add("hidden");$("results-panel").classList.add("hidden");$("quiz-panel").classList.remove("hidden");renderQuiz();
 });
 function renderQuiz(){
   const question=quiz.questions[quiz.index],total=quiz.questions.length,index=quiz.index;
   $("quiz-panel").innerHTML=`
-    <div class="quiz-head"><div class="quiz-meta"><strong>${quiz.paper==="all"?"Mixed papers":`Paper ${quiz.paper==="5505"?"I":"II"} · ${quiz.paper}`}</strong> <span>·</span> ${total} questions</div><div class="quiz-controls"><button class="button button-light" id="exit-test">Exit test</button></div></div>
+    <div class="quiz-head"><div class="quiz-meta"><strong>${SOURCES[quiz.source].label} · ${quiz.paper==="all"?(quiz.source==="book"?"All chapters":"Mixed papers"):`Paper ${quiz.paper==="5505"?"I":"II"}`}</strong> <span>·</span> ${total} questions</div><div class="quiz-controls"><button class="button button-light" id="exit-test">Exit test</button></div></div>
     <div class="progress-track"><div class="progress-fill" style="width:${Math.round((index+1)/total*100)}%"></div></div>
     <div class="question-layout"><article class="question-card">
       <div class="question-count"><strong>Question ${index+1} <span style="color:#9aa29f;font-weight:500">of ${total}</span></strong><span class="topic-badge">${safeText(question.topic)}</span></div>
-      <div class="case-label">CLINICAL VIGNETTE</div><p class="question-stem">${safeText(question.stem)}</p>
+      <div class="case-label">${SOURCES[quiz.source].tag}</div><p class="question-stem">${safeText(question.stem)}</p>
       <div class="option-list">${question.options.map((option,i)=>`<button class="option ${quiz.answers[index]===i?"selected":""}" data-option="${i}" aria-pressed="${quiz.answers[index]===i}"><span class="option-index">${String.fromCharCode(65+i)}</span><span>${safeText(option)}</span></button>`).join("")}</div>
     </article><aside class="question-nav"><h3>Your test</h3><p>Choose a number to jump to it.</p><div class="number-grid">${quiz.questions.map((_,i)=>`<button class="number-button ${i===index?"current":""} ${quiz.answers[i]!==null?"answered":""}" data-jump="${i}" aria-label="Question ${i+1}${quiz.answers[i]!==null?", answered":""}">${i+1}</button>`).join("")}</div></aside></div>
     <div class="quiz-bottom"><span class="muted">${quiz.answers.filter(answer=>answer!==null).length} of ${total} answered</span><div class="quiz-bottom-actions"><button class="button button-light" id="previous-question" ${index===0?"disabled":""}>← Previous</button>${index===total-1?'<button class="button button-primary" id="submit-test">Finish test <span>✓</span></button>':'<button class="button button-primary" id="next-question">Next question <span>→</span></button>'}</div></div>`;
@@ -165,9 +187,9 @@ function submitQuiz(){
   const unanswered=quiz.answers.filter(answer=>answer===null).length;
   if(unanswered&& !confirm(`You have ${unanswered} unanswered question${unanswered===1?"":"s"}. Submit anyway?`))return;
   const total=quiz.questions.length,correct=quiz.questions.reduce((score,question,index)=>score+(quiz.answers[index]===question.answer?1:0),0);
-  const attempt={label:quiz.paper==="all"?"Mixed practice":`Paper ${quiz.paper==="5505"?"I":"II"}`,topic:quiz.topic==="all"?"All topics":quiz.topic,total,correct,date:new Intl.DateTimeFormat("en",{month:"short",day:"numeric"}).format(new Date())};
+  const attempt={label:`${SOURCES[quiz.source].label} · ${quiz.paper==="all"?"Mixed":`Paper ${quiz.paper==="5505"?"I":"II"}`}`,topic:quiz.topic==="all"?"All topics":quiz.topic,total,correct,date:new Intl.DateTimeFormat("en",{month:"short",day:"numeric"}).format(new Date())};
   progress.attempts.push(attempt);if(progress.attempts.length>30)progress.attempts=progress.attempts.slice(-30);
-  quiz.questions.forEach((question,index)=>{const stat=progress.topicStats[question.topic]||{correct:0,total:0};stat.total++;if(quiz.answers[index]===question.answer)stat.correct++;progress.topicStats[question.topic]=stat});
+  if(quiz.source!=="pyq")quiz.questions.forEach((question,index)=>{const stat=progress.topicStats[question.topic]||{correct:0,total:0};stat.total++;if(quiz.answers[index]===question.answer)stat.correct++;progress.topicStats[question.topic]=stat});
   saveProgress();renderResults(correct,total);
 }
 function renderResults(correct,total){
@@ -186,7 +208,7 @@ function renderResults(correct,total){
 
 function setWrittenMode(mode){
   writtenMode=mode;resolvedTopic=null;activePrompt=null;
-  document.querySelectorAll(".written-tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.writtenMode===mode));
+  document.querySelectorAll("[data-written-mode]").forEach(tab=>tab.classList.toggle("active",tab.dataset.writtenMode===mode));
   $("written-label").textContent=mode==="short"?"SHORT NOTE PRACTICE":"REASONING QUESTION";
   $("written-topic-label").textContent=mode==="short"?"What topic are you revising?":"Choose a topic for a reasoning prompt";
   $("written-topic").placeholder=mode==="short"?"e.g. Calcium, glycolysis, thyroid function":"e.g. Gout, diabetic ketoacidosis, albumin";
@@ -194,7 +216,7 @@ function setWrittenMode(mode){
   $("written-response").placeholder=mode==="short"?"Try to recall the key facts before checking your notes…":"Write the biochemical reasoning step by step…";
   $("written-response").value="";$("written-feedback").classList.add("hidden");$("prompt-box").classList.add("hidden");
 }
-document.querySelectorAll(".written-tab").forEach(tab=>tab.addEventListener("click",()=>setWrittenMode(tab.dataset.writtenMode)));
+document.querySelectorAll("[data-written-mode]").forEach(tab=>tab.addEventListener("click",()=>setWrittenMode(tab.dataset.writtenMode)));
 function matchWrittenTopic(value){
   const normalized=value.trim().toLowerCase();
   return WRITTEN_TOPICS.find(topic=>topic.aliases.some(alias=>normalized.includes(alias)||alias.includes(normalized)&&normalized.length>3));

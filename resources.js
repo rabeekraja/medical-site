@@ -2,7 +2,8 @@
   const REPO = "rabeekraja/medical-site";
   const BRANCH = "master";
   const FOLDER = "files/";
-  const VIEWABLE = ["pdf", "png", "jpg", "jpeg", "gif", "webp", "svg", "txt", "html", "mp4", "mp3"];
+  const HIDDEN = ["files/Multiple-Choice-Questions-in-Biochemistry.pdf"];
+  const VIEWABLE =["pdf", "png", "jpg", "jpeg", "gif", "webp", "svg", "txt", "html", "mp4", "mp3"];
   const list = document.getElementById("file-list");
   let loaded = false;
 
@@ -58,7 +59,7 @@
       const res = await fetch(`https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`);
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
-      render(data.tree.filter(f => f.type === "blob" && f.path.startsWith(FOLDER)));
+      render(data.tree.filter(f => f.type === "blob" && f.path.startsWith(FOLDER) && !HIDDEN.includes(f.path)));
     } catch (e) {
       loaded = false;
       message("Could not load the file list. Check your connection and try again.");
