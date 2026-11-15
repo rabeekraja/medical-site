@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f5">
+    <title>Biochem Prep — MBBS practice</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#home" aria-label="Biochem Prep home">
+          <span class="brand-mark">B<span>+</span></span>
+          <span class="brand-copy"><strong>biochem prep</strong><small>MBBS · PHASE I</small></span>
+        </a>
+        <div class="nav-label">STUDY SPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Overview</button>
+          <button class="nav-item" data-view="practice"><span class="nav-icon">◎</span> MCQ practice</button>
+          <button class="nav-item" data-view="written"><span class="nav-icon">▤</span> Written practice</button>
+        </nav>
+        <div class="sidebar-note">
+          <span class="note-icon">✳</span>
+          <strong>Small steps add up.</strong>
+          <p>One focused session today is better than a perfect plan for tomorrow.</p>
+        </div>
+        <div class="sidebar-bottom">
+          <span class="status-dot"></span> Your progress stays on this device
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumbs">Study space <span>/</span> <strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-right"><span class="date-label" id="today-label"></span><span class="avatar">S</span></div>
+        </header>
+
+        <section id="home-view" class="view">
+          <div class="welcome-row">
+            <div>
+              <p class="eyebrow">YOUR BIOCHEMISTRY WORKSPACE</p>
+              <h1>Learn it. Test it.<br><span>Own it.</span></h1>
+              <p class="welcome-copy">Build confidence one question at a time. Practice with exam-style clinical scenarios, then turn your weak spots into a study plan.</p>
+              <button class="button button-primary" data-go="practice">Start a mock test <span>→</span></button>
+            </div>
+            <div class="welcome-art" aria-hidden="true">
+              <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+              <div class="art-core"><span>β</span></div>
+              <span class="molecule molecule-one">NH₂</span><span class="molecule molecule-two">O</span>
+              <span class="molecule molecule-three">CH₃</span><span class="art-spark">✳</span>
+              <div class="art-caption">THE LANGUAGE OF LIFE</div>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon mint">◎</div><div class="stat-label">Questions answered</div>
+              <div class="stat-value" id="stat-answered">0</div><div class="stat-foot">Keep your momentum going</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon lilac">↗</div><div class="stat-label">Average accuracy</div>
+              <div class="stat-value" id="stat-accuracy">—<small>%</small></div><div class="stat-foot">Across completed mock tests</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon peach">✦</div><div class="stat-label">Topics to revisit</div>
+              <div class="stat-value" id="stat-focus">0</div><div class="stat-foot">Based on your recent answers</div>
+            </article>
+          </div>
+
+          <div class="section-heading"><div><p class="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2>Your next move</h2></div><span class="subtle">A little progress is still progress.</span></div>
+          <div class="action-grid">
+            <article class="action-card mcq-action">
+              <div class="action-top"><span class="action-icon">☷</span><span class="pill">MOST POPULAR</span></div>
+              <h3>Take a mock test</h3><p>Try fresh, case-based MCQs across metabolism, clinical biochemistry and molecular biology.</p>
+              <button class="text-button" data-go="practice">Set up a test <span>→</span></button>
+            </article>
+            <article class="action-card notes-action">
+              <div class="action-top"><span class="action-icon">✎</span><span class="pill pill-lilac">ACTIVE RECALL</span></div>
+              <h3>Write it in your words</h3><p>Practise short notes and reasoning answers. Get a quick check against key concepts.</p>
+              <button class="text-button" data-go="written">Open written practice <span>→</span></button>
+            </article>
+          </div>
+
+          <div class="section-heading history-heading"><div><p class="eyebrow">YOUR RECENT SESSIONS</p><h2>Progress over time</h2></div></div>
+          <div class="history-panel" id="history-panel"></div>
+        </section>
+
+        <section id="practice-view" class="view hidden">
+          <div class="page-heading">
+            <p class="eyebrow">MCQ PRACTICE</p><h1>Make every question count.</h1>
+            <p>Original clinical-vignette questions in the spirit of the August 2026 Biochemistry papers (5505 &amp; 5506).</p>
+          </div>
+          <div id="setup-panel" class="setup-card">
+            <div class="setup-intro"><div class="setup-icon">◎</div><div><h2>Build your mock test</h2><p>Choose a paper or focus area. Questions are shuffled each time.</p></div></div>
+            <div class="form-grid">
+              <label class="field"><span>Paper</span><select id="paper-select"><option value="all">Both papers · mixed practice</option><option value="5505">Paper I · 5505</option><option value="5506">Paper II · 5506</option></select></label>
+              <label class="field"><span>Topic</span><select id="topic-select"><option value="all">All topics</option></select></label>
+              <label class="field"><span>Question count</span><select id="count-select"><option value="10">10 questions · quick review</option><option value="20" selected>20 questions · exam practice</option><option value="all">All available questions</option></select></label>
+            </div>
+            <div class="setup-footer"><span><span class="status-dot"></span><span id="availability-label">Instant feedback after submission</span></span><button class="button button-primary" id="start-test">Start test <span>→</span></button></div>
+          </div>
+          <div id="quiz-panel" class="hidden"></div>
+          <div id="results-panel" class="hidden"></div>
+        </section>
+
+        <section id="written-view" class="view hidden">
+          <div class="page-heading">
+            <p class="eyebrow">ACTIVE RECALL</p><h1>Put your understanding into words.</h1>
+            <p>Practise a short note or explain a clinical connection from memory. Feedback checks for key concepts—not just familiar-sounding words.</p>
+          </div>
+          <div class="written-layout">
+            <div class="written-main">
+              <div class="tab-row" role="tablist" aria-label="Written practice type">
+                <button class="written-tab active" data-written-mode="short">Short note</button>
+                <button class="written-tab" data-written-mode="reasoning">Reasoning question</button>
+              </div>
+              <div class="written-card">
+                <div class="written-label" id="written-label">SHORT NOTE PRACTICE</div>
+                <label class="field topic-field"><span id="written-topic-label">What topic are you revising?</span><input id="written-topic" type="text" placeholder="e.g. Calcium, glycolysis, thyroid function" autocomplete="off"></label>
+                <div id="prompt-box" class="prompt-box hidden"></div>
+                <label class="field"><span id="response-label">Write a short note from memory</span><textarea id="written-response" rows="9" placeholder="Try to recall the key facts before checking your notes…"></textarea></label>
+                <div class="response-footer"><span id="word-count">0 words</span><button class="button button-primary" id="check-written">Check my understanding <span>→</span></button></div>
+                <div id="written-feedback" class="written-feedback hidden" aria-live="polite"></div>
+              </div>
+              <div class="honesty-note"><span>ⓘ</span><p>This is an offline study aid, not an AI tutor. Checks are based on key-concept terms, so use the feedback as a prompt to review—not as a clinical authority or a definitive grade.</p></div>
+            </div>
+            <aside class="written-aside">
+              <div class="aside-card"><div class="aside-symbol">✳</div><h3>Try retrieval first</h3><p>Close your book. Write everything you can remember, even if it feels incomplete. That effort is where recall gets stronger.</p></div>
+              <div class="aside-card checklist-card"><p class="eyebrow">A HELPFUL ROUTINE</p><ol><li><span>1</span>Recall without notes</li><li><span>2</span>Check the concepts</li><li><span>3</span>Fill in what was missing</li></ol></div>
+            </aside>
+          </div>
+        </section>
+
+        <footer class="app-footer">Made for focused study <span>·</span> Not a substitute for your prescribed curriculum or clinical guidance</footer>
+      </main>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
