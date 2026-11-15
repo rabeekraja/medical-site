@@ -19,6 +19,7 @@
           <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Overview</button>
           <button class="nav-item" data-view="practice"><span class="nav-icon">◎</span> MCQ practice</button>
           <button class="nav-item" data-view="written"><span class="nav-icon">▤</span> Written practice</button>
+          <button class="nav-item" data-view="resources"><span class="nav-icon">⇩</span> Resources</button>
         </nav>
         <div class="sidebar-note">
           <span class="note-icon">✳</span>
@@ -132,9 +133,20 @@
           </div>
         </section>
 
+        <section id="resources-view" class="view hidden">
+          <div class="page-heading">
+            <p class="eyebrow">STUDY RESOURCES</p><h1>Papers, answer keys and notes.</h1>
+            <p>Open a file in your browser or download it for offline study.</p>
+          </div>
+          <div class="resource-panel">
+            <ul id="file-list" class="file-list"><li class="file-empty">Loading files…</li></ul>
+          </div>
+        </section>
+
         <footer class="app-footer">Made for focused study <span>·</span> Not a substitute for your prescribed curriculum or clinical guidance</footer>
       </main>
     </div>
     <script src="./app.js"></script>
+    <script src="./resources.js"></script>
   </body>
 </html>
