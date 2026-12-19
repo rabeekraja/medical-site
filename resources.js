@@ -6,6 +6,11 @@
   const VIEWABLE =["pdf", "png", "jpg", "jpeg", "gif", "webp", "svg", "txt", "html", "mp4", "mp3"];
   const list = document.getElementById("file-list");
   const filters = document.getElementById("resource-filters");
+  const catalog = document.getElementById("secondyear-catalog");
+  const subjectTabs = document.getElementById("secondyear-subject-tabs");
+  const chapterList = document.getElementById("secondyear-chapter-list");
+  const questionList = document.getElementById("secondyear-question-list");
+  const questionCount = document.getElementById("secondyear-question-count");
   let allFiles = [];
   let activeFilter = "All";
   let loaded = false;
@@ -20,6 +25,52 @@
     if (upper.includes("PHARMACOLOGY")) return "Pharmacology";
     if (upper.includes("FORENSIC MEDICINE")) return "Forensic Medicine";
     return "Other";
+  }
+
+  function renderCatalog() {
+    const questions = window.SECOND_YEAR_WRITTEN || [];
+    if (!catalog || !questions.length) return;
+    const subjects = ["Pathology", "Microbiology", "Pharmacology", "Forensic Medicine"];
+    let activeSubject = subjects[0];
+    questionCount.textContent = `${questions.length.toLocaleString()} extracted questions`;
+
+    function renderQuestions(subject, chapter) {
+      const matches = questions.filter(question => question.subject === subject && question.chapter === chapter);
+      questionList.innerHTML = matches.slice(0, 80).map((question, index) =>
+        `<article class="question-bank-row"><div><span class="question-bank-type">${question.type} · ${question.year || "Earlier scheme"}</span><h3>${index + 1}. ${question.stem.replace(/[&]/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</h3></div><span class="question-bank-source">${question.paper}</span></article>`
+      ).join("");
+      questionList.classList.remove("hidden");
+      questionList.scrollIntoView({behavior:"smooth", block:"nearest"});
+    }
+
+    function renderChapters() {
+      const counts = {};
+      questions.filter(question => question.subject === activeSubject).forEach(question => {
+        counts[question.chapter] = (counts[question.chapter] || 0) + 1;
+      });
+      chapterList.innerHTML = Object.entries(counts).sort((a,b) => b[1]-a[1]).map(([chapter, count]) =>
+        `<button type="button" class="chapter-card"><strong>${chapter}</strong><span>${count} questions</span></button>`
+      ).join("");
+      questionList.classList.add("hidden");
+      chapterList.querySelectorAll(".chapter-card").forEach((button, index) => {
+        button.addEventListener("click", () => renderQuestions(activeSubject, Object.entries(counts).sort((a,b) => b[1]-a[1])[index][0]));
+      });
+    }
+
+    subjectTabs.innerHTML = "";
+    subjects.forEach(subject => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "resource-filter" + (subject === activeSubject ? " active" : "");
+      button.textContent = subject;
+      button.addEventListener("click", () => {
+        activeSubject = subject;
+        subjectTabs.querySelectorAll("button").forEach(tab => tab.classList.toggle("active", tab === button));
+        renderChapters();
+      });
+      subjectTabs.appendChild(button);
+    });
+    renderChapters();
   }
 
   function renderFilters() {
@@ -83,6 +134,8 @@
       list.appendChild(li);
     });
   }
+
+  renderCatalog();
 
   async function load() {
     if (loaded) return;

@@ -113,11 +113,12 @@ document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("
 document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>setView(button.dataset.go)));
 $("today-label").textContent=new Intl.DateTimeFormat("en",{weekday:"short",month:"short",day:"numeric"}).format(new Date());
 
-const BANKS={practice:QUESTIONS.map(question=>({source:"practice",...question})),pyq:window.PYQ_QUESTIONS||[],book:window.BOOK_QUESTIONS||[]};
+const BANKS={practice:QUESTIONS.map(question=>({source:"practice",...question})),pyq:window.PYQ_QUESTIONS||[],book:window.BOOK_QUESTIONS||[], "secondyear-mcq":(window.SECOND_YEAR_MCQ||[]).map(question=>({...question,source:"secondyear-mcq",topic:`${question.subject} · ${question.chapter}`}))};
 const SOURCES={
   practice:{label:"Original practice",tag:"CLINICAL VIGNETTE",topicLabel:"Topic",allTopics:"All topics",note:"Original case-based questions written for this app, modelled on the August 2026 papers (5505 & 5506)."},
   pyq:{label:"Real PYQ",tag:"PREVIOUS YEAR QUESTION",topicLabel:"Exam paper",allTopics:"All exam papers (2021–2026)",note:"Real MCQs from RGUHS MBBS Phase I Biochemistry papers, June 2021 to August 2026. Answers follow standard textbooks; papers did not publish an official key."},
-  book:{label:"Book MCQ",tag:"BOOK MCQ",topicLabel:"Chapter",allTopics:"All chapters",note:"Chapter-wise MCQs for practice and revision."}
+  book:{label:"Book MCQ",tag:"BOOK MCQ",topicLabel:"Chapter",allTopics:"All chapters",note:"Chapter-wise MCQs for practice and revision."},
+  "secondyear-mcq":{label:"Second Year MCQ",tag:"SECOND YEAR PYQ",topicLabel:"Subject · chapter",allTopics:"All subjects and chapters",note:"Extracted MCQs from 614 Second Year Pathology, Microbiology, Pharmacology and Forensic Medicine papers. Source papers did not include answer keys."}
 };
 let source="practice";
 if(BANKS.book.length)document.querySelector('[data-source="book"]').classList.remove("hidden");
@@ -132,8 +133,8 @@ function setSource(name){
   const all=document.createElement("option");all.value="all";all.textContent=info.allTopics;select.append(all);
   const topics=[...new Set(BANKS[name].map(question=>question.topic))];
   (name==="practice"?topics.sort():topics).forEach(topic=>{const option=document.createElement("option");option.value=topic;option.textContent=topic;select.append(option)});
-  $("paper-select").disabled=name==="book";
-  if(name==="book")$("paper-select").value="all";
+  $("paper-select").disabled=name==="book"||name==="secondyear-mcq";
+  if(name==="book"||name==="secondyear-mcq")$("paper-select").value="all";
   updateAvailability();
 }
 document.querySelectorAll("[data-source]").forEach(tab=>tab.addEventListener("click",()=>setSource(tab.dataset.source)));
@@ -186,7 +187,7 @@ function renderQuiz(){
 function submitQuiz(){
   const unanswered=quiz.answers.filter(answer=>answer===null).length;
   if(unanswered&& !confirm(`You have ${unanswered} unanswered question${unanswered===1?"":"s"}. Submit anyway?`))return;
-  const total=quiz.questions.length,correct=quiz.questions.reduce((score,question,index)=>score+(quiz.answers[index]===question.answer?1:0),0);
+  const total=quiz.questions.length,correct=quiz.source==="secondyear-mcq"?0:quiz.questions.reduce((score,question,index)=>score+(quiz.answers[index]===question.answer?1:0),0);
   const attempt={label:`${SOURCES[quiz.source].label} · ${quiz.paper==="all"?"Mixed":`Paper ${quiz.paper==="5505"?"I":"II"}`}`,topic:quiz.topic==="all"?"All topics":quiz.topic,total,correct,date:new Intl.DateTimeFormat("en",{month:"short",day:"numeric"}).format(new Date())};
   progress.attempts.push(attempt);if(progress.attempts.length>30)progress.attempts=progress.attempts.slice(-30);
   if(quiz.source!=="pyq")quiz.questions.forEach((question,index)=>{const stat=progress.topicStats[question.topic]||{correct:0,total:0};stat.total++;if(quiz.answers[index]===question.answer)stat.correct++;progress.topicStats[question.topic]=stat});
@@ -198,10 +199,11 @@ function renderResults(correct,total){
   const topicRows=Object.entries(grouped).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total).map(([topic,result])=>`<div class="topic-result"><span>${safeText(topic)}</span><div class="progress-track"><div class="progress-fill" style="width:${Math.round(result.correct/result.total*100)}%;background:${result.correct/result.total>=.7?"#58a67a":"#d29b72"}"></div></div><strong>${result.correct}/${result.total}</strong></div>`).join("");
   const weakest=Object.entries(grouped).filter(([,result])=>result.correct<result.total).sort((a,b)=>a[1].correct/a[1].total-b[1].correct/b[1].total);
   const advice=weakest.length?`<strong>Next focus:</strong> Revisit ${weakest.slice(0,3).map(([topic])=>safeText(topic)).join(", ")}. Review the explanations below, then try another shuffled set.`:"<strong>Excellent work:</strong> You answered every question correctly. Try a different topic mix to keep retrieval strong.";
+  const answerKeyNote=quiz.source==="secondyear-mcq"?'<p style="font-size:10px;color:#a06b55;margin:12px 0 0">No official answer key was published in these source papers. Use the marked review prompts only to test recall and verify answers in your textbooks.</p>':"";
   $("results-panel").innerHTML=`
     <div class="results-top question-card"><div class="results-score"><div class="score-ring">${Math.round(correct/total*100)}%</div><div><h2>${correct>=total*.8?"Strong work!":correct>=total*.6?"Good progress.":"A useful starting point."}</h2><p>You scored ${correct} out of ${total} questions correctly.</p></div></div><button class="button button-primary" id="try-again">New test <span>↗</span></button></div>
-    <div class="results-grid"><article class="result-card question-card"><h3>Topic breakdown</h3>${topicRows}</article><article class="result-card question-card"><h3>Your study focus</h3><div class="recommendation">${advice}</div><p style="font-size:10px;color:#929b98;margin:13px 0 0">Use this as a guide—not a substitute for reviewing your course materials.</p></article></div>
-    <article class="result-card question-card"><h3>Review your answers</h3><div class="review-list">${quiz.questions.map((question,index)=>{const isCorrect=quiz.answers[index]===question.answer;return`<div class="review-item"><h4>${index+1}. ${safeText(question.stem)}</h4><p class="review-result ${isCorrect?"correct-label":"incorrect-label"}">${isCorrect?"✓ Correct":"✕ "+(quiz.answers[index]===null?"Not answered":"Review this")} · ${safeText(question.options[question.answer])}</p>${!isCorrect?`<p><strong>Focus:</strong> ${safeText(question.focus)}</p>`:""}<p>${safeText(question.explanation)}</p></div>`}).join("")}</div></article>`;
+    <div class="results-grid"><article class="result-card question-card"><h3>Topic breakdown</h3>${topicRows}${answerKeyNote}</article><article class="result-card question-card"><h3>Your study focus</h3><div class="recommendation">${advice}</div><p style="font-size:10px;color:#929b98;margin:13px 0 0">Use this as a guide—not a substitute for reviewing your course materials.</p></article></div>
+    <article class="result-card question-card"><h3>Review your answers</h3><div class="review-list">${quiz.questions.map((question,index)=>{const isCorrect=quiz.answers[index]===question.answer;const answerText=quiz.source==="secondyear-mcq"?"Answer key unavailable":`${isCorrect?"✓ Correct":"✕ "+(quiz.answers[index]===null?"Not answered":"Review this")} · ${safeText(question.options[question.answer])}`;return`<div class="review-item"><h4>${index+1}. ${safeText(question.stem)}</h4><p class="review-result ${quiz.source==="secondyear-mcq"?"incorrect-label":isCorrect?"correct-label":"incorrect-label"}">${answerText}</p>${quiz.source==="secondyear-mcq"?`<p><strong>Selected:</strong> ${quiz.answers[index]===null?"Not answered":safeText(question.options[quiz.answers[index]])}</p>`:!isCorrect?`<p><strong>Focus:</strong> ${safeText(question.focus)}</p>`:""}<p>${safeText(question.explanation)}</p></div>`}).join("")}</div></article>`;
   $("try-again").addEventListener("click",()=>{quiz=null;$("results-panel").classList.add("hidden");$("setup-panel").classList.remove("hidden");$("setup-panel").scrollIntoView({behavior:"smooth"})});
   $("results-panel").scrollIntoView({behavior:"smooth",block:"start"});renderHome();
 }

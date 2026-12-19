@@ -98,6 +98,7 @@
               <button class="written-tab active" data-source="practice">Original practice</button>
               <button class="written-tab" data-source="pyq">Real PYQ</button>
               <button class="written-tab" data-source="book">Book MCQ</button>
+              <button class="written-tab" data-source="secondyear-mcq">Second Year MCQ</button>
             </div>
             <p class="source-note" id="source-note"></p>
             <div class="form-grid">
@@ -144,6 +145,15 @@
             <p class="eyebrow">STUDY RESOURCES</p><h1>Papers, answer keys and notes.</h1>
             <p>Open a file in your browser or download it for offline study.</p>
           </div>
+          <div id="secondyear-catalog" class="secondyear-catalog">
+            <div class="catalog-heading">
+              <div><p class="eyebrow">SECOND YEAR PYQ</p><h2>Subject-wise question bank</h2></div>
+              <span id="secondyear-question-count" class="catalog-count"></span>
+            </div>
+            <div id="secondyear-subject-tabs" class="resource-filters" aria-label="Second Year subjects"></div>
+            <div id="secondyear-chapter-list" class="chapter-list"></div>
+            <div id="secondyear-question-list" class="question-bank hidden"></div>
+          </div>
           <div class="resource-toolbar">
             <div id="resource-filters" class="resource-filters" aria-label="Filter resources"></div>
             <a class="button button-primary" href="./SecondYearPYQ.zip" download>Download Second Year ZIP <span>↓</span></a>
@@ -158,6 +168,7 @@
     </div>
     <script src="./pyq-data.js"></script>
     <script src="./book-data.js"></script>
+    <script src="./secondyear-data.js"></script>
     <script src="./app.js"></script>
     <script src="./resources.js"></script>
   </body>
