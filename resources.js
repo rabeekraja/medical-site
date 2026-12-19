@@ -1,13 +1,15 @@
 (() => {
   const REPO = "rabeekraja/medical-site";
   const BRANCH = "master";
-  const FOLDERS = ["files/", "SecondYearPYQ/"];
+  const FOLDERS = ["files/", "SecondYearPYQ/", "SecondYearQuestionBanks/"];
   const HIDDEN = ["files/Multiple-Choice-Questions-in-Biochemistry.pdf"];
   const VIEWABLE =["pdf", "png", "jpg", "jpeg", "gif", "webp", "svg", "txt", "html", "mp4", "mp3"];
   const list = document.getElementById("file-list");
   const filters = document.getElementById("resource-filters");
   const catalog = document.getElementById("secondyear-catalog");
   const subjectTabs = document.getElementById("secondyear-subject-tabs");
+  const sectionTabs = document.getElementById("secondyear-section-tabs");
+  const pdfDownload = document.getElementById("secondyear-pdf-download");
   const chapterList = document.getElementById("secondyear-chapter-list");
   const questionList = document.getElementById("secondyear-question-list");
   const questionCount = document.getElementById("secondyear-question-count");
@@ -31,11 +33,27 @@
     const questions = window.SECOND_YEAR_WRITTEN || [];
     if (!catalog || !questions.length) return;
     const subjects = ["Pathology", "Microbiology", "Pharmacology", "Forensic Medicine"];
+    const sections = ["All sections", "Long essay", "Short essay", "Short answer"];
     let activeSubject = subjects[0];
+    let activeSection = "All sections";
     questionCount.textContent = `${questions.length.toLocaleString()} extracted questions`;
 
+    function updatePdfLink() {
+      if (!pdfDownload) return;
+      const subjectFile = activeSubject.replace(/ /g, "-");
+      let file;
+      if (activeSection === "All sections") file = `${subjectFile}.pdf`;
+      else file = `${subjectFile}-${activeSection.replace(/ /g, "-").replace(/essay$/i, "Essay").replace(/answer$/i, "Answer")}.pdf`;
+      pdfDownload.href = `./SecondYearQuestionBanks/${file}`;
+      pdfDownload.textContent = `Download ${activeSubject} PDF`;
+    }
+
+    function sectionMatches(question) {
+      return activeSection === "All sections" || question.type === activeSection;
+    }
+
     function renderQuestions(subject, chapter) {
-      const matches = questions.filter(question => question.subject === subject && question.chapter === chapter);
+      const matches = questions.filter(question => question.subject === subject && question.chapter === chapter && sectionMatches(question));
       questionList.innerHTML = matches.slice(0, 80).map((question, index) =>
         `<article class="question-bank-row"><div><span class="question-bank-type">${question.type} · ${question.year || "Earlier scheme"}</span><h3>${index + 1}. ${question.stem.replace(/[&]/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</h3></div><span class="question-bank-source">${question.paper}</span></article>`
       ).join("");
@@ -45,7 +63,7 @@
 
     function renderChapters() {
       const counts = {};
-      questions.filter(question => question.subject === activeSubject).forEach(question => {
+      questions.filter(question => question.subject === activeSubject && sectionMatches(question)).forEach(question => {
         counts[question.chapter] = (counts[question.chapter] || 0) + 1;
       });
       chapterList.innerHTML = Object.entries(counts).sort((a,b) => b[1]-a[1]).map(([chapter, count]) =>
@@ -67,9 +85,26 @@
         activeSubject = subject;
         subjectTabs.querySelectorAll("button").forEach(tab => tab.classList.toggle("active", tab === button));
         renderChapters();
+        updatePdfLink();
       });
       subjectTabs.appendChild(button);
     });
+
+    sectionTabs.innerHTML = "";
+    sections.forEach(section => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "resource-filter" + (section === activeSection ? " active" : "");
+      button.textContent = section;
+      button.addEventListener("click", () => {
+        activeSection = section;
+        sectionTabs.querySelectorAll("button").forEach(tab => tab.classList.toggle("active", tab === button));
+        renderChapters();
+        updatePdfLink();
+      });
+      sectionTabs.appendChild(button);
+    });
+    updatePdfLink();
     renderChapters();
   }
 
@@ -111,7 +146,7 @@
       const title = document.createElement("strong");
       title.textContent = name.replace(/\.[^.]+$/, "");
       const meta = document.createElement("small");
-      const subject = folder === "SecondYearPYQ/" ? subjectFor(f.path) : "Biochemistry";
+      const subject = folder === "SecondYearPYQ/" ? subjectFor(f.path) : folder === "SecondYearQuestionBanks/" ? "Question bank PDF" : "Biochemistry";
       meta.textContent = subject + " · " + ext.toUpperCase() + (f.size != null ? " · " + formatSize(f.size) : "");
       info.append(title, meta);
 
