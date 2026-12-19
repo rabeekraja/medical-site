@@ -97,7 +97,7 @@
             <div class="tab-row source-tabs" role="tablist" aria-label="Question set">
               <button class="written-tab active" data-source="practice">Original practice</button>
               <button class="written-tab" data-source="pyq">Real PYQ</button>
-              <button class="written-tab hidden" data-source="book">Book MCQ</button>
+              <button class="written-tab" data-source="book">Book MCQ</button>
             </div>
             <p class="source-note" id="source-note"></p>
             <div class="form-grid">
@@ -144,6 +144,10 @@
             <p class="eyebrow">STUDY RESOURCES</p><h1>Papers, answer keys and notes.</h1>
             <p>Open a file in your browser or download it for offline study.</p>
           </div>
+          <div class="resource-toolbar">
+            <div id="resource-filters" class="resource-filters" aria-label="Filter resources"></div>
+            <a class="button button-primary" href="./SecondYearPYQ.zip" download>Download Second Year ZIP <span>↓</span></a>
+          </div>
           <div class="resource-panel">
             <ul id="file-list" class="file-list"><li class="file-empty">Loading files…</li></ul>
           </div>
@@ -153,7 +157,7 @@
       </main>
     </div>
     <script src="./pyq-data.js"></script>
-    <script src="./book-data.js" onerror="void 0"></script>
+    <script src="./book-data.js"></script>
     <script src="./app.js"></script>
     <script src="./resources.js"></script>
   </body>
