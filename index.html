@@ -4,22 +4,29 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7f5">
-    <title>Biochem Prep — MBBS practice</title>
+    <title>MBBS Study Hub — Year-wise practice</title>
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar">
-        <a class="brand" href="#home" aria-label="Biochem Prep home">
-          <span class="brand-mark">B<span>+</span></span>
-          <span class="brand-copy"><strong>biochem prep</strong><small>MBBS · PHASE I</small></span>
+        <a class="brand" href="#home" aria-label="MBBS Study Hub home">
+          <span class="brand-mark">M<span>+</span></span>
+          <span class="brand-copy"><strong>MBBS study hub</strong><small>YEAR 1 · YEAR 2</small></span>
         </a>
         <div class="nav-label">STUDY SPACE</div>
         <nav class="main-nav" aria-label="Main navigation">
           <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span> Overview</button>
-          <button class="nav-item" data-view="practice"><span class="nav-icon">◎</span> MCQ practice</button>
+          <div class="nav-label">FIRST YEAR</div>
+          <button class="nav-item" data-view="practice"><span class="nav-icon">◎</span> Biochemistry MCQs</button>
           <button class="nav-item hidden" data-view="written"><span class="nav-icon">▤</span> Written practice</button>
-          <button class="nav-item" data-view="resources"><span class="nav-icon">⇩</span> Resources</button>
+          <div class="nav-label">SECOND YEAR</div>
+          <button class="nav-item" data-go="resources" data-resource-subject="Pathology"><span class="nav-icon">P</span> Pathology</button>
+          <button class="nav-item" data-go="resources" data-resource-subject="Microbiology"><span class="nav-icon">M</span> Microbiology</button>
+          <button class="nav-item" data-go="resources" data-resource-subject="Pharmacology"><span class="nav-icon">Rx</span> Pharmacology</button>
+          <button class="nav-item" data-go="resources" data-resource-subject="Forensic Medicine"><span class="nav-icon">F</span> Forensic Medicine</button>
+          <div class="nav-label">LIBRARY</div>
+          <button class="nav-item" data-view="resources"><span class="nav-icon">⇩</span> All resources</button>
         </nav>
         <div class="sidebar-note">
           <span class="note-icon">✳</span>
@@ -40,7 +47,7 @@
         <section id="home-view" class="view">
           <div class="welcome-row">
             <div>
-              <p class="eyebrow">YOUR BIOCHEMISTRY WORKSPACE</p>
+              <p class="eyebrow">FIRST YEAR · BIOCHEMISTRY</p>
               <h1>Learn it. Test it.<br><span>Own it.</span></h1>
               <p class="welcome-copy">Build confidence one question at a time. Practice with exam-style clinical scenarios, then turn your weak spots into a study plan.</p>
               <button class="button button-primary" data-go="practice">Start a mock test <span>→</span></button>
@@ -53,6 +60,39 @@
               <div class="art-caption">THE LANGUAGE OF LIFE</div>
             </div>
           </div>
+
+          <section class="year-hub" aria-labelledby="year-hub-title">
+            <div class="section-heading year-heading">
+              <div><p class="eyebrow">YOUR MBBS STUDY SPACE</p><h2 id="year-hub-title">Choose your year</h2></div>
+              <span class="subtle">Start with the subject you need today.</span>
+            </div>
+            <div class="year-grid">
+              <article class="year-card">
+                <div class="year-card-heading">
+                  <span class="year-number">01</span>
+                  <div><p class="eyebrow">FIRST YEAR</p><h3>Biochemistry</h3></div>
+                </div>
+                <p>Practise MCQs, review real previous-year papers, and explore study resources.</p>
+                <div class="year-card-actions">
+                  <button class="button button-primary" data-go="practice">Practice MCQs <span>→</span></button>
+                  <button class="button button-light" data-go="resources">Study resources</button>
+                </div>
+              </article>
+              <article class="year-card second-year-card">
+                <div class="year-card-heading">
+                  <span class="year-number">02</span>
+                  <div><p class="eyebrow">SECOND YEAR</p><h3>Question bank & papers</h3></div>
+                </div>
+                <p>Choose a subject to open its written question bank and downloadable papers.</p>
+                <div class="year-subjects" aria-label="Second Year subjects">
+                  <button class="year-subject-link" data-go="resources" data-resource-subject="Pathology"><span>Pathology</span><span aria-hidden="true">→</span></button>
+                  <button class="year-subject-link" data-go="resources" data-resource-subject="Microbiology"><span>Microbiology</span><span aria-hidden="true">→</span></button>
+                  <button class="year-subject-link" data-go="resources" data-resource-subject="Pharmacology"><span>Pharmacology</span><span aria-hidden="true">→</span></button>
+                  <button class="year-subject-link" data-go="resources" data-resource-subject="Forensic Medicine"><span>Forensic Medicine</span><span aria-hidden="true">→</span></button>
+                </div>
+              </article>
+            </div>
+          </section>
 
           <div class="stats-grid">
             <article class="stat-card">

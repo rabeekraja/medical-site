@@ -172,6 +172,15 @@
 
   renderCatalog();
 
+  document.querySelectorAll("[data-resource-subject]").forEach(button => button.addEventListener("click", () => {
+    const subject = button.dataset.resourceSubject;
+    const tab = [...subjectTabs.querySelectorAll("button")].find(item => item.textContent === subject);
+    if (tab) tab.click();
+    document.querySelectorAll(".sidebar [data-resource-subject]").forEach(item => item.classList.toggle("active", item.dataset.resourceSubject === subject));
+    document.querySelector('.sidebar .nav-item[data-view="resources"]')?.classList.remove("active");
+    catalog?.scrollIntoView({behavior: "smooth", block: "start"});
+  }));
+
   async function load() {
     if (loaded) return;
     loaded = true;
